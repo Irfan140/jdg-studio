@@ -21,6 +21,7 @@ const Privacy = lazy(() => import('./features/Privacy').then((m) => ({ default: 
 const DeleteAccount = lazy(() => import('./features/Privacy').then((m) => ({ default: m.DeleteAccount })))
 const Auth = lazy(() => import('./features/Auth').then((m) => ({ default: m.Auth })))
 const Library = lazy(() => import('./features/Library').then((m) => ({ default: m.Library })))
+const Admin = lazy(() => import('./features/Admin'))
 const Profile = lazy(() => import('./features/Library').then((m) => ({ default: m.Profile })))
 const Studio = lazy(() => import('./features/Studio').then((m) => ({ default: m.Studio })))
 import { GlassLens } from './components/GlassLens'
@@ -172,6 +173,7 @@ function App() {
                 <Route path="/studio" element={<Studio />} />
                 <Route path="/history" element={<Library key="history" />} />
                 <Route path="/favourites" element={<Library key="favourites" favorite />} />
+                <Route path="/admin" element={<Admin />} />
                 <Route path="/profile" element={<Profile />} />
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />

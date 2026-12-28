@@ -26,13 +26,17 @@ Preserve local data, weights, database volumes and generated outputs during clea
 
 ## Verify the affected components
 
+The user handles app builds. To conserve local memory, do not run app builds,
+native prebuilds or Expo exports for testing unless the user explicitly requests
+them. Use lightweight checks locally and rely on existing PR checks for builds.
+
 Run commands from the directory in the first column.
 
 | Directory | Checks |
 | --- | --- |
 | Repository root | `node --check scripts/dev.mjs` for launcher edits and `git diff --check` for tracked changes |
-| `application/frontend` | `bun run lint && bun run build` |
-| `application/mobile` | `bun run check` and `bunx expo export --platform all` with a test HTTPS API origin |
+| `application/frontend` | `bun run lint` |
+| `application/mobile` | `bun run check` |
 | `application/backend` | `bun run db:generate && bun run check` |
 | `application/inference` | `.venv/bin/python -m unittest discover -s tests -v` |
 | `training` | `python -m unittest discover -s tests` and, with the dataset available, `python train.py --check` |

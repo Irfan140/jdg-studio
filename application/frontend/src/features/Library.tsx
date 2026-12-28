@@ -6,6 +6,7 @@ import { ArrowRight, Download, Heart, Expand, Trash2, RotateCcw, Plus } from 'lu
 import { toast } from 'sonner'
 import { useStudio } from '../lib/studio'
 import { auth, base, failure, request, useDesigns, type Design } from '../lib/api'
+import { FeedbackPanel } from './FeedbackPanel'
 import { Button, Modal } from '../components/ui'
 export function DesignView({ id, close }: { id: string; close?: () => void }) {
   const cache = useQueryClient()
@@ -72,6 +73,7 @@ export function DesignView({ id, close }: { id: string; close?: () => void }) {
           </button>
         )}
       </div>
+      <FeedbackPanel key={d.id} design={d} />
       {deleting && (
         <div className="row">
           <p>Delete permanently?</p>
@@ -217,14 +219,20 @@ function Limits({ userId }: { userId: string }) {
     refetchOnWindowFocus: true,
     queryFn: () => request<GenerationLimits>('/limits'),
   })
-  if (isError || !data?.remaining) return <p>{isError || data ? 'Generation limits unavailable.' : 'Loading generation limits…'}</p>
+  if (isError || !data?.remaining)
+    return (
+      <p>{isError || data ? 'Generation limits unavailable.' : 'Loading generation limits…'}</p>
+    )
   const { rows, note } = describeLimits(data)
   return (
     <section className="generation-limits" aria-label="Generations remaining">
       <strong>Generations remaining</strong>
       <dl>
         {rows.map(({ label, value }) => (
-          <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
         ))}
       </dl>
       <span>{note}</span>
@@ -233,6 +241,13 @@ function Limits({ userId }: { userId: string }) {
 }
 
 export function Profile() {
+  const access = useQuery({
+    queryKey: ['admin-access'],
+    queryFn: async () => {
+      const response = await fetch(base + '/api/admin/access', { credentials: 'include' })
+      return response.ok && (await response.json()).admin === true
+    },
+  })
   const user = auth.useSession().data?.user
   const cache = useQueryClient()
   const go = useNavigate()
@@ -241,6 +256,11 @@ export function Profile() {
       <div className="label">Profile</div>
       <h2>{user?.name}</h2>
       <p>{user?.email}</p>
+      {access.data && (
+        <Link className="textlink" to="/admin">
+          Admin dashboard
+        </Link>
+      )}
       {user && <Limits userId={user.id} />}
       <Button
         className="self-start"

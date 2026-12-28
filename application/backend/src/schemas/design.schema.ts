@@ -28,6 +28,15 @@ export const listSchema = z.strictObject({
     .optional(),
 })
 export const idSchema = z.strictObject({ id: z.uuid() })
+export const feedbackSchema = z.strictObject({
+  rating: z.number().int().min(1).max(5),
+  comment: z
+    .string()
+    .trim()
+    .max(500)
+    .refine((text) => !text.includes('\0'))
+    .default(''),
+})
 export const favoriteSchema = z.strictObject({ favorite: z.boolean() })
 export const imageSchema = z
   .strictObject({

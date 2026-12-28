@@ -25,6 +25,8 @@ export function designRoutes(auth: Auth, service: DesignService, limits: Generat
   router.get('/limits', controller.limits)
   router.get('/:id', controller.get)
   router.get('/:id/image', controller.image)
+  router.put('/:id/feedback', controller.feedback)
+  router.delete('/:id/feedback', controller.feedback)
   router.patch('/:id', controller.favorite)
   router.delete('/:id', controller.remove)
   return router
