@@ -1,3 +1,25 @@
+export type GenerationLimits = {
+  perMinute: number
+  userDaily: number
+  studioDaily: number
+  mode: 'mock' | 'live'
+}
+
+export function describeLimits({ perMinute, userDaily, studioDaily, mode }: GenerationLimits) {
+  return {
+    rows: [
+      { label: 'Your generations per minute', value: perMinute },
+      { label: 'Your live attempts per day', value: userDaily },
+      { label: 'Daily live attempts · all users', value: studioDaily },
+    ],
+    note: mode === 'mock'
+      ? 'Mock designs don’t count toward daily limits.'
+      : userDaily === 0 || studioDaily === 0
+        ? 'Live generation is paused.'
+        : 'Daily limits reset at midnight UTC.',
+  }
+}
+
 export type Settings = {
   prompt: string
   negativePrompt: string

@@ -9,8 +9,18 @@ import {
   listSchema,
 } from '../schemas/design.schema'
 
-export function designController(service: DesignService) {
+export type GenerationLimits = {
+  perMinute: number
+  userDaily: number
+  studioDaily: number
+  mode: 'mock' | 'live'
+}
+
+export function designController(service: DesignService, limits: GenerationLimits) {
   return {
+    limits(_req: Request, res: Response) {
+      res.json(limits)
+    },
     async create(req: Request, res: Response) {
       if (!req.is('application/json')) throw new ApiError(415, 'JSON_REQUIRED')
       const data = await service.create(res.locals.userId, createDesignSchema.parse(req.body))

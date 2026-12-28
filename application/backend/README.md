@@ -122,6 +122,10 @@ Older untracked objects still require manual inventory reconciliation.
 
 ## Generation and login limits
 
+Authenticated clients use `GET /api/designs/limits` to display the configured
+caps (`perMinute`, `userDaily`, `studioDaily`) and inference `mode`. Reading
+the limits consumes no generation attempts. These values do not track usage.
+
 LIVE_USER_DAILY_LIMIT defaults to 10 live attempts per authenticated account
 per UTC day. Both it and LIVE_DAILY_LIMIT (50 by default) must have capacity
 before Express calls inference. Setting either to zero pauses live generation.

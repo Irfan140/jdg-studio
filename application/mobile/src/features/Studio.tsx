@@ -13,6 +13,7 @@ import { useMutation, useMutationState, useQuery, useQueryClient } from '@tansta
 import { ChevronDown, ChevronUp, Sparkles } from 'lucide-react-native'
 import { notificationAsync, NotificationFeedbackType } from 'expo-haptics'
 import {
+  describeLimits,
   generationStatus,
   variation,
   buildPrompt,
@@ -97,6 +98,30 @@ function Progress({ started }: { started: number }) {
       >
         <Sparkles color={theme.gold} size={38} />
       </Animated.View>
+    </View>
+  )
+}
+
+function Limits() {
+  const t = useTheme()
+  const { data, isError } = useQuery({ queryKey: ['generation-limits'], queryFn: designs.limits })
+  if (!data)
+    return (
+      <Copy variant="meta">
+        {isError ? 'Generation limits unavailable.' : 'Loading generation limits…'}
+      </Copy>
+    )
+  const { rows, note } = describeLimits(data)
+  return (
+    <View style={[s.limits, { backgroundColor: t.panel }]}>
+      <Copy variant="label">Generation limits</Copy>
+      {rows.map(({ label, value }) => (
+        <View key={label} style={s.limitRow} accessible accessibilityLabel={label + ', ' + value}>
+          <Copy style={s.limitText}>{label}</Copy>
+          <Copy style={{ color: t.gold }}>{value}</Copy>
+        </View>
+      ))}
+      <Copy variant="meta">{note}</Copy>
     </View>
   )
 }
@@ -214,6 +239,7 @@ function Editor({ initial, source }: { initial: Settings; source?: string }) {
           ))}
         </View>
       )}
+      <Limits />
       <Button
         title={busy ? 'Generating…' : 'Generate design'}
         icon={Sparkles}
@@ -293,6 +319,9 @@ export function Studio() {
   )
 }
 const s = StyleSheet.create({
+  limits: { gap: 6, padding: 14, borderRadius: 12 },
+  limitRow: { flexDirection: 'row', gap: 12, alignItems: 'center' },
+  limitText: { flex: 1 },
   loading: { alignItems: 'center', justifyContent: 'center' },
   choices: { gap: 8 },
   chip: {
