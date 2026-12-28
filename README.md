@@ -8,8 +8,6 @@
 
 **Trying JDG for the first time?** Start with the local mock demo. It uses saved images so you can test sign-in, generation and history without a GPU. Live mode generates new designs and uses Modal credits.
 
-![JDG home page with the design studio and featured earrings](report/figures/jdg-home.jpg)
-
 ## Project structure
 
 | Directory | Purpose |
@@ -21,7 +19,6 @@
 | `application/backend/` | [Bun and Express API](application/backend/README.md) with Better Auth and PostgreSQL via Prisma |
 | [application/inference](application/inference/README.md) | FastAPI mock and live inference, with Modal deployment configuration |
 | `data/` | Local datasets, adapters and evaluation archives, excluded from Git |
-| [report](report/README.txt) | Overleaf project and historical code snapshot |
 
 ## Production architecture
 
@@ -133,16 +130,6 @@ The data check expects `data/ringfir_captioned/metadata.jsonl` and its images at
 ## Selected model
 
 Use the original 1,200-step adapter at strength 0.8 with SD 1.5, guidance 7 and 25 inference steps. Its local path is `data/original_1200/pytorch_lora_weights.safetensors`. The [final comparison](training/evaluation/finalists/README.md) documents the selection. The [studio notebook](training/kaggle/kaggle_final_studio.ipynb) runs on Kaggle with both finalist adapters attached.
-
-Edit the live research code under `training/`. The copy under `report/code/` preserves the source referenced by the report.
-
-## Report and presentation
-
-Upload the contents of [report/](report/README.txt) to Overleaf with pdfLaTeX selected. Fill in [details.tex](report/details.tex) once for both documents.
-
-- [main.tex](report/main.tex) builds the report, including the [editable ER and UML diagrams](report/diagrams/).
-- [presentation.tex](report/presentation.tex) builds the ten-slide presentation.
-- [viva.md](report/viva.md) contains the demo plan and practice questions.
 
 Generated PDFs, videos and ZIP archives in `outputs/` are local artifacts. See [AGENTS.md](AGENTS.md) for component checks and development conventions.
 

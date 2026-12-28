@@ -43,7 +43,7 @@ Run each command from the directory shown. Install dependencies using the linked
 - For shared prompt or gallery changes, test both clients. Start signed out, select a gallery design, sign in and verify the prompt and seed. Include seed zero.
 - For API changes, check that a second test account cannot access the first account’s designs. Keep Prisma migrations and schema edits together.
 - For inference changes, check the Express client and both generators. Label mock outputs clearly. Live generation costs credits.
-- Keep research changes in `training/`. Preserve the historical snapshot in `report/code/` unless intentionally refreshing it.
+- Keep research changes in `training/`.
 
 ## Submit a pull request
 

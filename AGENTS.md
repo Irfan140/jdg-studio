@@ -1,7 +1,7 @@
 # Working on JDG
 
 Read the README in the component you are changing. The root launcher starts the
-application. Training, evaluation and the report have separate workflows.
+application. Training and evaluation have separate workflows.
 
 ## Where to edit
 
@@ -10,8 +10,7 @@ application. Training, evaluation and the report have separate workflows.
 - `application/shared/` holds platform-independent design types, prompt options and gallery metadata. Check both clients after changes.
 - `application/backend/src/` contains the Express API. Keep HTTP handling in controllers, Zod validation in schemas, business logic in services and Prisma queries in repositories. Preserve session checks and per-user design ownership. Change the Prisma schema and migrations together. Regenerate the client instead of editing `src/generated/`.
 - `application/inference/app/` contains FastAPI and the mock and live generators. When changing the request or response, check the backend client, both generators and their tests together.
-- `training/` is the active research code. Treat `report/code/` as the historical snapshot used by the report. Update it only for an intentional snapshot refresh.
-- `report/` contains the pdfLaTeX sources. Keep reported results traceable to evaluation evidence. Identify AI-assisted ratings and mock outputs explicitly.
+- `training/` is the active research code.
 
 ## Local development
 
@@ -40,7 +39,6 @@ Run commands from the directory in the first column.
 | `application/backend` | `bun run db:generate && bun run check` |
 | `application/inference` | `.venv/bin/python -m unittest discover -s tests -v` |
 | `training` | `python -m unittest discover -s tests` and, with the dataset available, `python train.py --check` |
-| `report` | Compile the affected entry point (`main.tex` or `presentation.tex`) twice with pdfLaTeX. Check references and page layout. |
 
 For visible changes, exercise the affected flow on desktop and mobile. Report
 which checks ran and flag any missing dependencies, data or live verification.
