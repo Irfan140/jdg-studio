@@ -2,7 +2,9 @@ torch>=2.4
 torchvision>=0.19
 numpy>=1.26
 Pillow>=10
+pyarrow>=16
 PyYAML>=6
+pydantic>=2.7,<3
 python-dotenv>=1
 diffusers==0.43.0
 transformers==5.27.1

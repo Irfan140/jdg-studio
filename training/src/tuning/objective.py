@@ -11,6 +11,7 @@ from sqlalchemy.pool import NullPool
 
 from src.data.dataset import split
 from src.training.trainer import fit
+from src.tracking.provenance import dataset_digest
 from src.utils.config import apply_params
 
 
@@ -32,8 +33,13 @@ def study_signature(cfg, train, val):
     for key in ("output_dir", "mlflow"):
         settings.pop(key, None)
     settings["data"].pop("root")
+    # Ignore unused Hub options for local studies.
+    if settings["data"].get("source", "local") == "local":
+        for key in ("source", "repository", "revision"):
+            settings["data"].pop(key, None)
     settings["tuning"].pop("trials")
-    return hashlib.sha256(json.dumps([settings, train, val], sort_keys=True).encode()).hexdigest()
+    content = dataset_digest(cfg["data"]["root"], train, val)
+    return hashlib.sha256(json.dumps([settings, content], sort_keys=True).encode()).hexdigest()
 
 
 def tune(cfg):

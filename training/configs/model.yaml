@@ -1,4 +1,5 @@
 base: stable-diffusion-v1-5/stable-diffusion-v1-5
+revision: 451f4fe16113bff5a5d2269ed5ad43b0592e9a14
 rank: 8
 targets: [to_q, to_k, to_v, to_out.0]
 gradient_checkpointing: true

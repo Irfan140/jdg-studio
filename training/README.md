@@ -6,7 +6,76 @@ Run local commands from `training/` after running `cd training` at the repositor
 
 Active training and evaluation require Python 3.11 or newer. Use a fresh environment when upgrading from Transformers 4.
 
+## Validate settings before a run
+
+Pydantic checks settings before loading data or a model. Use these CPU-only
+commands to validate YAML and overrides without downloading files or using CUDA.
+
+```bash
+python train.py --check-config --source huggingface --revision v1.0.0
+python tune.py --check-config --trials 4
+python evaluate.py --check-config --strength 0.8
+```
+
+Unknown settings, non-finite values, invalid LoRA parameters, incompatible
+tuning ranges and missing source settings produce a command-line error.
+Use full 40-character commit IDs for the base and CLIP models. Dataset
+revisions can be tags or commits. Use `python train.py --check` to also check
+the actual dataset. Configuration-only checks do not verify remote availability.
+
+## Choose the dataset
+
+Install the dependencies in `requirements.txt` first. Local PNGs and metadata
+remain the default. To use [RingFIR Captioned](https://huggingface.co/datasets/Irfan140/RingFIR-Captioned)
+without preparing a ZIP, run the CPU check from `training/`.
+
+```bash
+python train.py --source huggingface --revision v1.0.0 --check
+```
+
+Both `train.py` and `tune.py` accept these source and revision flags.
+To persist the choice, set `source: huggingface`, `repository` and `revision`
+in `configs/data.yaml`. Use a tag or full commit ID. An explicit `--data PATH`
+selects local loading. RINGFIR_ROOT only applies in local mode.
+
+The Hub loader follows the published train and validation order, independent of
+the local split seed and fraction. It expects RingFIR-format Parquet shards under
+`data/` listed in `SHA256SUMS`, with embedded PNG bytes, file_name, text and
+sha256 columns. It checks shard and image hashes, then caches the PNGs under
+`$HF_HOME/jdg/<commit>/images`. Allow space for both the Parquet files and PNGs.
+After a successful download, set `HF_HUB_OFFLINE=1` to reuse a cached revision.
+The check also decodes each image. The public V1 dataset needs no access token.
+
+## Experiment provenance
+
+Each training attempt, including resumes and Optuna trials, writes a separate
+`runs/<id>.json` under its output folder. Keep this manifest with the adapter.
+It captures the effective configuration, dataset source and SHA-256, split sizes,
+base model ID and revision, training source digest, Git commit and dirty flag.
+Hub runs also record the dataset repository, requested revision and resolved commit.
+For local data, use the digest as the version identifier. MLflow receives the
+manifest and provenance parameters when enabled.
+
+The dataset digest covers the ordered train and validation rows, including each
+relative filename, caption and image content. Moving the dataset preserves its
+identity. Existing checkpoints and Optuna studies from before content hashing
+cannot be resumed with this format. Use the earlier training code for those runs
+or start in a fresh output directory. Exported LoRA weights are unchanged.
+
+Pin the base model to a full Hub commit in `configs/model.yaml`. The default
+revision applies to new runs and does not establish which revision V1 used.
+Kaggle records the source commit at notebook generation time. Regenerate the
+notebook after committing source changes. A standalone copy without Git or
+embedded revision metadata records a null commit and still hashes the source.
+
 ## Kaggle quick start
+
+For Hub data, import `kaggle/kaggle_train.ipynb`, enable Internet, select a GPU,
+set `SOURCE = "huggingface"` and `REVISION = "v1.0.0"` in the first code cell,
+then go to step 3. The notebook forwards the same source to checking, tuning,
+training and resume. Keep the same revision when resuming.
+
+For local data, keep `SOURCE = "local"` and follow these steps.
 
 Run `python kaggle/build.py --data` to generate the upload ZIP from `../data/ringfir_captioned/`.
 
@@ -72,6 +141,13 @@ For each image, subtract the highest cosine similarity to another tuning prompt 
 - **candidates/** holds the scored adapters. Keep this directory for comparisons when resuming. Missing earlier candidates are excluded.
 - **best_params.json** transfers learning rate, rank, alpha and gradient accumulation. The screening step is recorded for reference. Full training chooses its own duration.
 - **study.db** preserves the search. Keep the full tuning directory when moving a study between sessions. An incompatible data split or configuration requires a new directory.
+
+## Reading the dataset
+
+Use `src.data.dataset.load_rows(root, verify=True)` to check the files and read
+pairs in metadata order. Pass these rows to `split_rows(rows, 42, 0.05)` to
+reproduce the V1 train and validation lists without reordering the source rows.
+Kaggle packaging with `--data` requires Pillow and verifies images before opening the ZIP for writing.
 
 ## Development
 
