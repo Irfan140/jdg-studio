@@ -22,8 +22,12 @@ def dataset(root):
 
 
 def bundle():
+    sys.path.insert(0, str(TRAINING))
+    from src.tracking.provenance import git_state
+
     buffer = io.BytesIO()
     with ZipFile(buffer, "w", ZIP_DEFLATED) as archive:
+        archive.writestr("source_revision.json", json.dumps(git_state()))
         for pattern in ("src/**/*.py", "configs/*.yaml", "requirements.txt",
                         "train.py", "evaluate.py", "tune.py"):
             for path in sorted(TRAINING.glob(pattern)):

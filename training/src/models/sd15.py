@@ -3,22 +3,22 @@ import os
 import torch
 
 
-def load_pipeline(base):
+def load_pipeline(base, revision):
     # Transformers must see this before any optional backend imports.
     os.environ["USE_TF"] = "0"
     from diffusers import StableDiffusionPipeline
     from transformers import CLIPTextModel
 
     return StableDiffusionPipeline.from_pretrained(
-        base, torch_dtype=torch.float16, use_safetensors=True,
+        base, revision=revision, torch_dtype=torch.float16, use_safetensors=True,
         text_encoder=CLIPTextModel.from_pretrained(
-            base, subfolder="text_encoder", dtype=torch.float16, use_safetensors=True
+            base, revision=revision, subfolder="text_encoder", dtype=torch.float16, use_safetensors=True
         ),
     ).to("cuda")
 
 
 def build(config):
-    pipe = load_pipeline(config["base"])
+    pipe = load_pipeline(config["base"], config["revision"])
     from diffusers import DDPMScheduler
     from peft import LoraConfig
 

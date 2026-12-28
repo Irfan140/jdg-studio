@@ -19,7 +19,7 @@ def load_adapter(pipe, adapter):
 def compare(cfg, adapter, out, prompts):
     from src.models.sd15 import load_pipeline
 
-    pipe = load_pipeline(cfg["model"]["base"])
+    pipe = load_pipeline(cfg["model"]["base"], cfg["model"]["revision"])
     options = cfg["evaluation"]
     size = cfg["data"]["resolution"]
     grid = Image.new("RGB", (size * len(prompts), size * 2))

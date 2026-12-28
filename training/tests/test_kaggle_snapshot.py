@@ -15,7 +15,9 @@ class KaggleSnapshotTest(unittest.TestCase):
                         if isinstance(node, ast.Assign)
                         and getattr(node.targets[0], "id", None) == "snapshot")
         with zipfile.ZipFile(io.BytesIO(base64.b64decode(snapshot))) as archive:
-            for path in ("src/models/sd15.py", "src/evaluation/samples.py", "src/data/dataset.py",
+            self.assertIn("git_commit", json.loads(archive.read("source_revision.json")))
+            for path in ("src/tracking/provenance.py", "src/tracking/mlflow_utils.py",
+                         "src/training/trainer.py", "configs/model.yaml", "src/models/sd15.py", "src/evaluation/samples.py", "src/data/dataset.py",
                          "src/data/huggingface.py", "src/utils/config.py", "configs/data.yaml"):
                 self.assertEqual(archive.read(path), Path(path).read_bytes())
             loader = ast.parse(archive.read("src/models/sd15.py"))

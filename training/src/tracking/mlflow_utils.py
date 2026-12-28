@@ -1,3 +1,5 @@
+import json
+from uuid import uuid4
 from pathlib import Path
 import os
 import warnings
@@ -19,10 +21,14 @@ class Tracker:
 
 
 @contextmanager
-def tracking(cfg, out, name):
+def tracking(cfg, out, name, metadata):
     from dotenv import load_dotenv
     load_dotenv(Path(__file__).resolve().parents[2] / ".env")
     (out / "config.yaml").write_text(yaml.safe_dump(cfg))
+    runs = out / "runs"
+    runs.mkdir(exist_ok=True)
+    manifest = runs / f"{uuid4().hex}.json"
+    manifest.write_text(json.dumps(dict(name=name, config=cfg, **metadata), indent=2))
     log = Tracker()
     if cfg["mlflow"]["enabled"]:
         import mlflow
@@ -32,6 +38,8 @@ def tracking(cfg, out, name):
         mlflow.start_run(run_name=name)
         log.client = mlflow
     try:
+        log.call("log_params", metadata)
+        log.call("log_artifact", str(manifest))
         log.call("log_params", dict(base=cfg["model"]["base"], rank=cfg["model"]["rank"],
                  alpha=cfg["model"].get("alpha", cfg["model"]["rank"]),
                  effective_batch=cfg["batch_size"] * cfg["gradient_accumulation"],
