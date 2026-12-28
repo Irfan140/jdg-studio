@@ -99,7 +99,7 @@ ID token for a Better Auth session and stay on the original route.
 
 Run `bun run build:development:android` for the Android development client.
 Substitute preview or production for development, and ios or all for android.
-Install a fresh native build after adding Google Sign-In, Updates or Observe.
+Install a fresh native build after adding Google Sign-In, Updates, Observe or Insights.
 
 Each profile uses its own update channel. Use the matching variant and EAS
 environment when publishing. For example, after testing a preview build,
@@ -108,7 +108,20 @@ to publish compatible JavaScript and assets to preview clients. The fingerprint
 runtime policy requires a new build when native dependencies change.
 Expo Observe records launch metrics when the root renders and fonts finish
 loading or fall back. Check Observe in the JDG Expo dashboard after release
-build launches. No user identifiers or prompts are added to metrics.
+build launches.
+
+### Expo Insights
+
+Open [JDG Insights](https://expo.dev/accounts/irfan140/projects/jdg-studio/insights)
+and select **App usage**. The native `expo-insights` module sends a cold-start
+event automatically using `extra.eas.projectId` in `app.config.ts`. The event
+includes an EAS client ID, project ID, platform, OS version and app version.
+JDG does not attach account details, prompts or images.
+
+Install a fresh Android or iOS preview or production build, fully close the app
+and open it again. Check the platform and version in the dashboard after Expo
+processes the event. All variants share the same project. A web export, Expo
+Go or an OTA update to an older binary cannot verify this native integration.
 
 ## Android builds on GitHub Actions
 

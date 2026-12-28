@@ -19,6 +19,7 @@
         "expo-font": "~55.0.8",
         "expo-haptics": "~55.0.18",
         "expo-image": "~55.0.11",
+        "expo-insights": "~55.0.21",
         "expo-linear-gradient": "~55.0.18",
         "expo-linking": "~55.0.17",
         "expo-media-library": "~55.0.21",
@@ -913,6 +914,8 @@
     "expo-haptics": ["expo-haptics@55.0.18", "", { "peerDependencies": { "expo": "*" } }, "sha512-bEH0bf5bBGn7U2eTZVdiXBUk4vTfNGbfv9/9PCYLg3gL7L/WE2g8WKs2vYg1B4/BDSucyO8prZofH3IgvLJojQ=="],
 
     "expo-image": ["expo-image@55.0.11", "", { "dependencies": { "sf-symbols-typescript": "^2.2.0" }, "peerDependencies": { "expo": "*", "react": "*", "react-native": "*", "react-native-web": "*" }, "optionalPeers": ["react-native-web"] }, "sha512-PVIBYQJW/h1f6Zb9xnoWlgfqyOPVm2yb6eo6ZogaKbvMrhb/Q/fiERbagi4oqmR6IPljWPEpkXXQyFBUh7TjpQ=="],
+
+    "expo-insights": ["expo-insights@55.0.21", "", { "dependencies": { "expo-eas-client": "~55.0.5" }, "peerDependencies": { "expo": "*" } }, "sha512-5iH3JIqr7qb5nhc37805PbCwR+UVlr7xRjW5wwq5kcSjWCp8ebFEp854AwjOqalF6QRmF+Qxcde1Y+kf0091pg=="],
 
     "expo-json-utils": ["expo-json-utils@55.0.2", "", {}, "sha512-QJMOZOPOG7CTnKcrdVaiummn2va1MCO56z++eyWkDv3GBRODldM6MFMDf/jTREWthFc2Nxo6TuyWRrEV9S6n/Q=="],
 
