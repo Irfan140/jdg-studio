@@ -1,3 +1,4 @@
+import { describeLimits, type GenerationLimits } from '../../../shared/studio'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query'
@@ -209,6 +210,28 @@ export function Library({
     </section>
   )
 }
+function Limits({ userId }: { userId: string }) {
+  const { data, isError } = useQuery({
+    queryKey: ['generation-limits', userId],
+    refetchInterval: 15000,
+    refetchOnWindowFocus: true,
+    queryFn: () => request<GenerationLimits>('/limits'),
+  })
+  if (isError || !data?.remaining) return <p>{isError || data ? 'Generation limits unavailable.' : 'Loading generation limits…'}</p>
+  const { rows, note } = describeLimits(data)
+  return (
+    <section className="generation-limits" aria-label="Generations remaining">
+      <strong>Generations remaining</strong>
+      <dl>
+        {rows.map(({ label, value }) => (
+          <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+        ))}
+      </dl>
+      <span>{note}</span>
+    </section>
+  )
+}
+
 export function Profile() {
   const user = auth.useSession().data?.user
   const cache = useQueryClient()
@@ -218,6 +241,7 @@ export function Profile() {
       <div className="label">Profile</div>
       <h2>{user?.name}</h2>
       <p>{user?.email}</p>
+      {user && <Limits userId={user.id} />}
       <Button
         className="self-start"
         onClick={async () => {

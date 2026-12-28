@@ -5,6 +5,17 @@ const omit = { png: true, thumbnail: true, objectKey: true, userId: true } as co
 
 export function designRepository(db: PrismaClient) {
   return {
+    async dailyUsage(userId: string) {
+      // Match the reservation function's UTC day and read both counters in one snapshot.
+      const [usage] = await db.$queryRaw<{ personal: number; studio: number }[]>`
+        SELECT COALESCE(u.attempts, 0) AS personal, COALESCE(s.attempts, 0) AS studio
+        FROM (SELECT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date AS today) d
+        LEFT JOIN user_live_usage u ON u."userId" = ${userId} AND u.day = d.today
+        LEFT JOIN live_usage s ON s.day = d.today
+      `
+      if (!usage) throw new Error('Missing usage snapshot')
+      return usage
+    },
     beginUpload: async (objectKey: string) => {
       await db.imageUpload.create({ data: { objectKey } })
     },

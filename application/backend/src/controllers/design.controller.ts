@@ -9,8 +9,31 @@ import {
   listSchema,
 } from '../schemas/design.schema'
 
-export function designController(service: DesignService) {
+export type GenerationLimits = {
+  perMinute: number
+  userDaily: number
+  studioDaily: number
+  mode: 'mock' | 'live'
+}
+
+export function designController(
+  service: DesignService,
+  limits: GenerationLimits,
+  minuteUsage: (userId: string) => Promise<number>,
+) {
   return {
+    async limits(_req: Request, res: Response) {
+      const id = res.locals.userId
+      const daily = await service.dailyUsage(id)
+      res.json({
+        ...limits,
+        remaining: {
+          perMinute: Math.max(0, limits.perMinute - (await minuteUsage(id))),
+          userDaily: Math.max(0, limits.userDaily - daily.personal),
+          studioDaily: Math.max(0, limits.studioDaily - daily.studio),
+        },
+      })
+    },
     async create(req: Request, res: Response) {
       if (!req.is('application/json')) throw new ApiError(415, 'JSON_REQUIRED')
       const data = await service.create(res.locals.userId, createDesignSchema.parse(req.body))
