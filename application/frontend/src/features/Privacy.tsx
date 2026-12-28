@@ -12,7 +12,7 @@ export function Privacy() {
   return (
     <article className="wrap blockSpace policy">
       <title>Privacy policy | JDG</title>
-      <div className="label">JDG · Updated 20 December 2026</div>
+      <div className="label">JDG · Updated 28 December 2026</div>
       <h1>Privacy policy</h1>
       <p>
         Irfan Mehmud operates JDG (Jewellery Design Generation). This policy covers our mobile app
@@ -43,7 +43,10 @@ export function Privacy() {
         Vercel serves the website. AWS Lightsail hosts our API, Neon stores account and design
         records, and Cloudflare R2 stores private images. Modal processes prompts and settings for
         live generation. Google handles optional Google sign-in. Expo delivers app updates and
-        processes device, app version and startup performance information.
+        measures mobile startup performance. When the app starts from a closed state, Expo
+        Insights receives an EAS client ID, project ID, platform, operating system version and app
+        version. We use these launch events to understand app usage. They exclude JDG account
+        details, prompts and designs.
       </p>
       <p>
         We use HTTPS in transit and check account access before serving private designs. Anyone with
