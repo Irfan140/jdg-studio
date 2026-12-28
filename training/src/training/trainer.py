@@ -12,15 +12,16 @@ from src.evaluation.metrics import validate
 from src.evaluation.plots import plot
 from src.models.sd15 import build, export
 from src.tracking.mlflow_utils import tracking
+from src.tracking.provenance import dataset_digest, provenance
 from src.training import checkpoint
 from src.training.loss import diffusion_loss
 
 
-def fingerprint(cfg, train, val):
+def fingerprint(cfg, dataset_sha256):
     keys = ("seed", "batch_size", "gradient_accumulation", "learning_rate", "model",
             "max_grad_norm", "validation_images")
     settings = {k: cfg[k] for k in keys}
-    payload = [settings, cfg["data"]["resolution"], train, val]
+    payload = [settings, cfg["data"]["resolution"], dataset_sha256]
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
 
@@ -40,9 +41,13 @@ def fit(cfg, train, val, resume=None, name="train"):
     latest = out / "latest.pt"
     if latest.exists() and not resume:
         raise FileExistsError(f"Use --resume {latest} or a new --output directory")
-    signature = fingerprint(cfg, train, val)
+    dataset_sha = dataset_digest(cfg["data"]["root"], train, val)
+    signature = fingerprint(cfg, dataset_sha)
+    metadata = provenance(cfg, dataset_sha)
+    metadata.update(signature=signature, train_images=len(train), val_images=len(val),
+                    resumed=bool(resume))
     torch.manual_seed(cfg["seed"])
-    with tracking(cfg, out, name) as log:
+    with tracking(cfg, out, name, metadata) as log:
         pipe, scheduler = build(cfg["model"])
         params = [p for p in pipe.unet.parameters() if p.requires_grad]
         opt = torch.optim.AdamW(params, lr=cfg["learning_rate"])
@@ -64,8 +69,7 @@ def fit(cfg, train, val, resume=None, name="train"):
                 shutil.copytree(previous, out / "best", dirs_exist_ok=True)
             elif not previous.is_dir():
                 best = float("inf")
-        log.call("log_params", dict(train_images=len(train), val_images=len(val),
-                 resumed_at=step, signature=signature, trainable=sum(p.numel() for p in params)))
+        log.call("log_params", dict(resumed_at=step, trainable=sum(p.numel() for p in params)))
         (out / "validation.json").write_text(json.dumps(val, indent=2))
         accumulation = cfg["gradient_accumulation"]
         stream = batches(train, cfg, step * accumulation)

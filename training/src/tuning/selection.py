@@ -40,7 +40,7 @@ def select(cfg, out, candidates, log):
     revision = settings["revision"]
     processor = CLIPProcessor.from_pretrained(base, revision=revision)
     clip = CLIPModel.from_pretrained(base, revision=revision).eval().to("cuda")
-    pipe = load_pipeline(cfg["model"]["base"])
+    pipe = load_pipeline(cfg["model"]["base"], cfg["model"]["revision"])
     pipe.set_progress_bar_config(disable=True)
     results = []
     for step, loss, folder in candidates:

@@ -29,6 +29,28 @@ sha256 columns. It checks shard and image hashes, then caches the PNGs under
 After a successful download, set `HF_HUB_OFFLINE=1` to reuse a cached revision.
 The check also decodes each image. The public V1 dataset needs no access token.
 
+## Experiment provenance
+
+Each training attempt, including resumes and Optuna trials, writes a separate
+`runs/<id>.json` under its output folder. Keep this manifest with the adapter.
+It captures the effective configuration, dataset source and SHA-256, split sizes,
+base model ID and revision, training source digest, Git commit and dirty flag.
+Hub runs also record the dataset repository, requested revision and resolved commit.
+For local data, use the digest as the version identifier. MLflow receives the
+manifest and provenance parameters when enabled.
+
+The dataset digest covers the ordered train and validation rows, including each
+relative filename, caption and image content. Moving the dataset preserves its
+identity. Existing checkpoints and Optuna studies from before content hashing
+cannot be resumed with this format. Use the earlier training code for those runs
+or start in a fresh output directory. Exported LoRA weights are unchanged.
+
+Pin the base model to a full Hub commit in `configs/model.yaml`. The default
+revision applies to new runs and does not establish which revision V1 used.
+Kaggle records the source commit at notebook generation time. Regenerate the
+notebook after committing source changes. A standalone copy without Git or
+embedded revision metadata records a null commit and still hashes the source.
+
 ## Kaggle quick start
 
 For Hub data, import `kaggle/kaggle_train.ipynb`, enable Internet, select a GPU,
