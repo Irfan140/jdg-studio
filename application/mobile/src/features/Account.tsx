@@ -1,3 +1,6 @@
+import { useQuery } from '@tanstack/react-query'
+import { describeLimits } from '@shared/studio'
+import { designs } from '@/services/designs'
 import { Fragment, useState, type PropsWithChildren } from 'react'
 import { Alert, Linking, Modal, StyleSheet, View } from 'react-native'
 import { useLocalSearchParams, usePathname } from 'expo-router'
@@ -197,6 +200,10 @@ function SignedOut({ back }: { back: boolean }) {
 }
 
 const styles = StyleSheet.create({
+  limits: { gap: 6, padding: 14, borderRadius: 12 },
+  limitRow: { flexDirection: 'row', gap: 12, alignItems: 'center' },
+  limitText: { flex: 1 },
+
   prompt: {
     alignSelf: 'center',
     alignItems: 'center',
@@ -242,6 +249,41 @@ export function Private({ children, back = false }: PropsWithChildren<{ back?: b
   return data ? <Fragment key={data.user.id}>{children}</Fragment> : <SignedOut back={back} />
 }
 
+function Limits({ userId }: { userId: string }) {
+  const t = useTheme()
+  const focused = usePathname() === '/profile'
+  const { data, isError } = useQuery({
+    queryKey: ['generation-limits', userId],
+    queryFn: designs.limits,
+    enabled: focused,
+    refetchInterval: focused ? 15000 : false,
+  })
+  if (isError || !data?.remaining)
+    return (
+      <Copy variant="meta">
+        {isError || data ? 'Generation limits unavailable.' : 'Loading generation limits…'}
+      </Copy>
+    )
+  const { rows, note } = describeLimits(data)
+  return (
+    <View style={[styles.limits, { backgroundColor: t.panel }]}>
+      <Copy variant="label">Generations remaining</Copy>
+      {rows.map(({ label, value }) => (
+        <View
+          key={label}
+          style={styles.limitRow}
+          accessible
+          accessibilityLabel={label + ', ' + value}
+        >
+          <Copy style={styles.limitText}>{label}</Copy>
+          <Copy style={{ color: t.gold }}>{value}</Copy>
+        </View>
+      ))}
+      <Copy variant="meta">{note}</Copy>
+    </View>
+  )
+}
+
 function Account() {
   const { data } = auth.useSession()
   const [busy, setBusy] = useState(false)
@@ -265,6 +307,7 @@ function Account() {
         <Copy variant="title">{data?.user.name}</Copy>
         <Copy variant="meta">{data?.user.email}</Copy>
       </View>
+      {data && <Limits userId={data.user.id} />}
       <Button
         icon={LogOut}
         kind="outline"

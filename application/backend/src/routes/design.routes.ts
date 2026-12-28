@@ -7,7 +7,6 @@ import type { DesignService } from '../services/design.service'
 
 export function designRoutes(auth: Auth, service: DesignService, limits: GenerationLimits) {
   const router = Router()
-  const controller = designController(service, limits)
   const limit = rateLimit({
     windowMs: 60_000,
     limit: limits.perMinute,
@@ -15,6 +14,10 @@ export function designRoutes(auth: Auth, service: DesignService, limits: Generat
     standardHeaders: 'draft-7',
     legacyHeaders: false,
     message: { error: 'GENERATION_LIMIT' },
+  })
+  const controller = designController(service, limits, async (userId) => {
+    const window = await limit.getKey(userId)
+    return window?.resetTime && window.resetTime.getTime() > Date.now() ? window.totalHits : 0
   })
   router.use(requireUser(auth))
   router.post('/', limit, controller.create)

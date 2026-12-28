@@ -1221,6 +1221,7 @@ footer .row {
 }
 
 .generation-limits {
+  width: min(100%, 32rem);
   background: var(--soft);
   color: var(--muted);
   border-radius: 12px;

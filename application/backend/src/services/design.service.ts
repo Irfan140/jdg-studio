@@ -27,6 +27,7 @@ export function designService(
   }
   const active = new Set<string>()
   return {
+    dailyUsage: (userId: string) => repo.dailyUsage(userId),
     startCleanup(idleMs = 3_600_000) {
       if (!worker) return () => {}
       let stopped = false

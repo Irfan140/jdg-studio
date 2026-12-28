@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Sparkles, SlidersHorizontal, ArrowUpRight } from 'lucide-react'
 import { toast } from 'sonner'
 import gallery from '../../../shared/gallery.json'
-import { describeLimits, type GenerationLimits, generationStatus, variation, buildPrompt, defaults, options, type Choices } from '../../../shared/studio'
+import { generationStatus, variation, buildPrompt, defaults, options, type Choices } from '../../../shared/studio'
 import { request, type Design } from '../lib/api'
 import { createDraft, useStudio } from '../lib/studio'
 import { Button } from '../components/ui'
@@ -50,26 +50,6 @@ function Progress({ started }: { started: number }) {
       <p role="status">{message}</p>
       <Link className="textlink self-center" to="/history">Continue in background <ArrowUpRight /></Link>
     </div>
-  )
-}
-
-function Limits() {
-  const { data, isError } = useQuery({
-    queryKey: ['generation-limits'],
-    queryFn: () => request<GenerationLimits>('/limits'),
-  })
-  if (!data) return <p>{isError ? 'Generation limits unavailable.' : 'Loading generation limits…'}</p>
-  const { rows, note } = describeLimits(data)
-  return (
-    <section className="generation-limits" aria-label="Generation limits">
-      <strong>Generation limits</strong>
-      <dl>
-        {rows.map(({ label, value }) => (
-          <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
-        ))}
-      </dl>
-      <span>{note}</span>
-    </section>
   )
 }
 
@@ -183,7 +163,6 @@ function Editor() {
               ))}
             </div>
           </details>
-          <Limits />
           <Button disabled={!prompt.trim() || busy}>
             <Sparkles />
             {busy ? 'Generating…' : 'Generate design'}
