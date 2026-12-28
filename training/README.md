@@ -6,6 +6,54 @@ Run local commands from `training/` after running `cd training` at the repositor
 
 Active training and evaluation require Python 3.11 or newer. Use a fresh environment when upgrading from Transformers 4.
 
+## Audit the dataset before changing it
+
+Use the training Python environment. Install the optional audit dependencies once.
+
+```bash
+python -m pip install -r requirements-audit.txt
+python audit.py --stage core
+python audit.py --stage all
+```
+
+The default `core` pass needs no model downloads. It checks image decoding,
+metadata, repeated content, quality outliers, caption vocabulary and split
+overlap. The `all` pass also runs CLIP on every pair, clusters the images
+and asks SmolVLM to describe the 12 lowest-scoring pairs. Both models run
+locally. Their revisions and thresholds are in `configs/audit.yaml`.
+After downloading weights, set `HF_HUB_OFFLINE=1` for offline local runs.
+To audit the published release, add `--source huggingface --revision v1.0.0`.
+Use `--data PATH` for another local folder with `images/` and `metadata.jsonl`.
+
+Open `outputs/audit/all/report.html` for comparison sheets and CSV links.
+Choose a different `--output` for each dataset version. Copy any review notes
+out of the output folder before rerunning a stage. The audit never rewrites
+source photos or captions. The fingerprint in `versions.json` covers ordered
+split membership, filenames, captions and original image bytes.
+
+- Filter `duplicates.csv` by `cross_split` first. Perceptual hashes within six
+  bits are candidates, ranked by mean absolute RGB difference on 96 × 96
+  thumbnails. White backgrounds can make different designs look similar.
+  Compare with `cross_split_neighbours.csv`, which uses CLIP similarity.
+- Inspect `image_quality.csv` for unusually small foregrounds, blur or crops.
+  The 1st and 99th percentiles identify outliers even in a clean dataset.
+- Use `caption_issues.csv` to review repeated wording and sparse descriptions
+  (under eight words or fewer than two recognised attributes). Keyword counts
+  measure wording. A missing keyword does not establish that the design is absent.
+- Compare the lowest 5% of CLIP scores with the photos. SmolVLM descriptions
+  are unverified suggestions. Never replace captions automatically.
+- Record confirmed changes in a separate V2 manifest. Keep related views of a
+  design in one split and reserve unseen design families for final evaluation.
+
+## Prepare the V2 split for Kaggle
+
+After the full V1 audit, run `python prepare_dataset.py`. It applies the
+[review decisions](AUDIT-V1.md) and writes
+`outputs/audit/v2-draft/proposed-split.csv`. It checks any existing draft
+for differences before returning. The original photos and captions stay
+unchanged. Use the [caption guide](review/CAPTIONS.md) when generating
+training captions in Kaggle.
+
 ## Validate settings before a run
 
 Pydantic checks settings before loading data or a model. Use these CPU-only
