@@ -1,5 +1,10 @@
 import { ApiError } from '../lib/error'
-import { presentDesign, type CreateDesign, type DesignQuery } from '../models/design.model'
+import {
+  presentDesign,
+  type CreateDesign,
+  type DesignQuery,
+  type Feedback,
+} from '../models/design.model'
 import type { DesignRepository } from '../repositories/design.repository'
 import { cleanupWorker, preview, upload, type ObjectStore } from './storage.service'
 import type { Generate } from './inference.service'
@@ -87,6 +92,16 @@ export function designService(
       const thumbnail = await preview(png)
       await repo.savePreview(userId, id, thumbnail)
       return thumbnail
+    },
+    async feedback(userId: string, id: string, feedback: Feedback | null) {
+      const fields = {
+        rating: feedback?.rating ?? null,
+        feedbackComment: feedback?.comment || null,
+        feedbackAt: feedback ? new Date() : null,
+      }
+      if (!(await repo.feedback(userId, id, fields)).count)
+        throw new ApiError(404, 'DESIGN_NOT_FOUND')
+      return fields
     },
     async favorite(userId: string, id: string, value: boolean) {
       if (!(await repo.favorite(userId, id, value)).count)

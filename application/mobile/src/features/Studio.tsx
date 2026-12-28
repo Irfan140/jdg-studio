@@ -27,6 +27,7 @@ import { samples } from '@/lib/art'
 import { designs } from '@/services/designs'
 import { Button, Copy, layout, Page } from '@/components/ui'
 import { Field } from '@/components/Field'
+import { FeedbackPanel } from '@/components/FeedbackPanel'
 import { PrivateImage } from '@/components/PrivateImage'
 import { Private } from './Account'
 
@@ -255,6 +256,7 @@ function Result({ id, vary }: { id: string; vary: (settings: Settings) => void }
       </Copy>
       <PrivateImage key={id} design={data} />
       <Copy>{data.prompt}</Copy>
+      <FeedbackPanel key={data.id} design={data} />
       <Button title="Generate variation" icon={Sparkles} onPress={() => vary(variation(data))} />
       <Button title="View design" onPress={() => router.push('/design/' + id)} />
     </View>

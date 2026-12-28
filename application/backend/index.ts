@@ -1,3 +1,5 @@
+import { adminService } from './src/services/admin.service'
+import { adminRepository } from './src/repositories/admin.repository'
 import { readiness, inferenceProbe } from './src/services/readiness.service'
 import { r2 } from './src/services/storage.service'
 import { liveBudget } from './src/repositories/usage.repository'
@@ -35,7 +37,14 @@ const designs = designService(
   (failed) =>
     logger.error({ failed }, failed ? 'R2 deletions deferred' : 'Image cleanup query failed'),
 )
-const app = createApp(env, logger, auth, designs, ready)
+const app = createApp(
+  env,
+  logger,
+  auth,
+  designs,
+  ready,
+  adminService(adminRepository(db), env.LIVE_DAILY_LIMIT),
+)
 try {
   await db.$queryRaw`SELECT 1`
   await auth.$context

@@ -1,3 +1,6 @@
+import { adminController } from './controllers/admin.controller'
+import type { AdminService } from './services/admin.service'
+import { requireUser } from './middleware/auth.middleware'
 import { rateLimit } from 'express-rate-limit'
 import express from 'express'
 import helmet from 'helmet'
@@ -17,6 +20,7 @@ export function createApp(
   auth: Auth,
   designs: DesignService,
   ready: () => Promise<boolean>,
+  admin?: AdminService,
 ) {
   const app = express()
   app.disable('x-powered-by')
@@ -55,6 +59,11 @@ export function createApp(
     toNodeHandler(auth),
   )
   app.use(express.json({ limit: '16kb' }))
+  if (admin) {
+    const controller = adminController(admin)
+    app.get('/api/admin/access', requireUser(auth), controller.access)
+    app.get('/api/admin/dashboard', requireUser(auth), controller.dashboard)
+  }
   app.use(
     '/api/designs',
     designRoutes(auth, designs, {
