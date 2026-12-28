@@ -9,6 +9,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { selectionAsync } from 'expo-haptics'
 import type { Design } from '@shared/studio'
 import { Button, Copy, IconButton, layout, Page } from '@/components/ui'
+import { FeedbackPanel } from '@/components/FeedbackPanel'
 import { PrivateImage } from '@/components/PrivateImage'
 import { Private } from '@/features/Account'
 import { useDesign } from '@/hooks/useDesign'
@@ -64,6 +65,7 @@ function Details({ id }: { id: string }) {
         Seed {data.seed} · Strength {data.strength} · Guidance {data.guidanceScale} · {data.steps}{' '}
         steps
       </Copy>
+      <FeedbackPanel key={data.id} design={data} />
       <Button
         title="Reuse settings"
         icon={RotateCcw}

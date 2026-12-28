@@ -30,6 +30,7 @@ test('credentialed CORS allows only configured origins and preserves native requ
       expect(response.status).toBe(204)
       expect(response.headers.get('Access-Control-Allow-Origin')).toBe(origin)
       expect(response.headers.get('Access-Control-Allow-Credentials')).toBe('true')
+      expect(response.headers.get('Access-Control-Allow-Methods')).toContain('PUT')
       expect(response.headers.get('Vary')).toContain('Origin')
     }
     for (const origin of ['', 'null', env.FRONTEND_ORIGIN + '.invalid', 'https://other.test']) {

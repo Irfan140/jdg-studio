@@ -14,7 +14,7 @@ const fields = z.object({
 export function Auth({ signup = false }: { signup?: boolean }) {
   const [params] = useSearchParams()
   const next = params.get('next') || ''
-  const destination = /^\/(studio|dashboard|history|favourites|profile)(\?|$)/.test(next)
+  const destination = /^\/(studio|dashboard|history|favourites|profile|admin)(\?|$)/.test(next)
     ? next
     : '/dashboard'
   const { data } = auth.useSession()
