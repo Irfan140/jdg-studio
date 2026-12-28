@@ -34,7 +34,7 @@ export function Privacy() {
       </p>
       <p>
         <strong>Optional feedback.</strong> We store your rating and comment with the design
-        to understand which results work well and improve JDG. Avoid personal details in comments.
+        so JDG admins can review feedback and improve results. Avoid personal details in comments.
         You can edit or remove feedback from the design. Deleting the design also deletes its feedback.
       </p>
       <p>

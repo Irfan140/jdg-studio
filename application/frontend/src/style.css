@@ -1275,3 +1275,12 @@ footer .row {
   min-height: 80px;
   width: 100%;
 }
+.adminCard {
+  background: var(--soft);
+  padding: clamp(14px, 2vw, 26px);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.adminCard strong, .adminCard small { color: var(--accent); }
+.admin progress { accent-color: var(--accent); }
+.admin button:disabled { opacity: .5; }

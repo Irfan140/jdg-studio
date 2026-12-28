@@ -287,3 +287,23 @@ ssh lightsail 'cd /opt/apps/jdg && bash -n deploy.sh.new && cp -p deploy.sh depl
 
 Run `bash tests/deploy.sh` locally to exercise deployment and retention with
 mock commands.
+
+## Read-only admin dashboard
+
+Run `bun run db:migrate` before deploying. Every account starts as USER. Verify the
+intended owner's account ID independently, then run this in a trusted PostgreSQL
+console with that ID substituted. Never grant access based on a display name.
+
+```sql
+UPDATE users SET role = 'ADMIN' WHERE id = '<verified-account-id>' RETURNING id, role;
+```
+
+Check that exactly one row changed. Use the same statement with USER to revoke.
+The web profile links admins to /admin. GET /api/admin/access returns the signed-in
+account's access flag. GET /api/admin/dashboard checks the current database role
+on every request. It includes submitted comments and adapter names, excluding
+account identifiers, prompts and images. Avoid copying comments into public logs.
+
+Live attempts use the global UTC quota counter. Design counts and daily creator
+counts reflect retained designs. The feedback period uses the last feedback update,
+including today UTC. The low-rating filter only changes the paginated review list.

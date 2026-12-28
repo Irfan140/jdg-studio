@@ -8,7 +8,13 @@ datasource db {
   provider = "postgresql"
 }
 
+enum Role {
+  USER
+  ADMIN
+}
+
 model User {
+  role          Role      @default(USER)
   id            String    @id
   name          String
   email         String    @unique
@@ -94,6 +100,7 @@ model Design {
   thumbnail         Bytes?
   objectKey         String? @unique
 
+  @@index([mode, feedbackAt])
   @@index([userId, createdAt, id])
   @@map("designs")
 }

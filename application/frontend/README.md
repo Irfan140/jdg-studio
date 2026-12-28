@@ -18,3 +18,8 @@ The carousel uses generated campaign artwork. The gallery uses 12 sample PNGs fr
 Run `bun run lint` and `bun run build` for checks. Serve dist with a fallback to index.html for client routes. For production use HTTPS, same-site web and API origins, matching backend FRONTEND_ORIGIN and BETTER_AUTH_URL, and the corresponding Google callback URL.
 
 Vite reads the local `.env.development` for `bun run dev` and `.env.production` for `bun run build`. Set `VITE_API_URL` to the HTTPS API origin for a split deployment. An empty production value uses the browser origin, which requires a same-origin API proxy.
+
+Admins can open **Profile → Admin dashboard** or visit /admin. See the
+[backend setup](../backend/README.md#read-only-admin-dashboard) for granting access.
+The dashboard starts with live feedback for the last 30 days. Switch to mock to
+review sample results separately.
