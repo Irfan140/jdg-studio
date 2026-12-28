@@ -4,6 +4,7 @@ import { ApiError } from '../lib/error'
 import {
   createDesignSchema,
   favoriteSchema,
+  feedbackSchema,
   idSchema,
   imageSchema,
   listSchema,
@@ -62,6 +63,11 @@ export function designController(
         .set('Cross-Origin-Resource-Policy', 'cross-origin')
         .type(small ? 'webp' : 'png')
         .send(Buffer.from(png))
+    },
+    async feedback(req: Request, res: Response) {
+      const { id } = idSchema.parse(req.params)
+      const input = req.method === 'DELETE' ? null : feedbackSchema.parse(req.body)
+      res.json(await service.feedback(res.locals.userId, id, input))
     },
     async favorite(req: Request, res: Response) {
       await service.favorite(

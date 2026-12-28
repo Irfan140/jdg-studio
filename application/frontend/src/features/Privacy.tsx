@@ -33,6 +33,11 @@ export function Privacy() {
         personal information in prompts.
       </p>
       <p>
+        <strong>Optional feedback.</strong> We store your rating and comment with the design
+        to understand which results work well and improve JDG. Avoid personal details in comments.
+        You can edit or remove feedback from the design. Deleting the design also deletes its feedback.
+      </p>
+      <p>
         <strong>Sessions and diagnostics.</strong> Session records may include your IP address,
         browser or device information and sign-in times. We use request logs, timing data and error
         reports to troubleshoot problems and prevent misuse. We use browser cookies or secure mobile

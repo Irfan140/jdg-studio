@@ -5,7 +5,7 @@ import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { database } from './postgres'
 import { envSchema } from '../src/config/env'
 import { createAuth } from '../src/config/auth'
-import { createDesignSchema, listSchema } from '../src/schemas/design.schema'
+import { createDesignSchema, feedbackSchema, listSchema } from '../src/schemas/design.schema'
 import { designRepository } from '../src/repositories/design.repository'
 import { designService } from '../src/services/design.service'
 import { inferenceService } from '../src/services/inference.service'
@@ -109,6 +109,24 @@ test('generation persists PNG, protects ownership and supports filtering and del
     createDesignSchema.parse({ prompt: 'green earrings', seed }),
   )
   expect(saved.seed).toBe(seed)
+  expect(saved.rating).toBeNull()
+  const input = feedbackSchema.parse({ rating: 3, comment: '  Wrong stone colour  ' })
+  await service.feedback(owner.id, saved.id, input)
+  await expect(service.feedback('other', saved.id, input)).rejects.toThrow('DESIGN_NOT_FOUND')
+  await expect(service.feedback('other', saved.id, null)).rejects.toThrow('DESIGN_NOT_FOUND')
+  expect(await service.get(owner.id, saved.id)).toMatchObject({
+    rating: 3,
+    feedbackComment: 'Wrong stone colour',
+    feedbackAt: expect.any(Date),
+  })
+  await service.feedback(owner.id, saved.id, feedbackSchema.parse({ rating: 5 }))
+  expect(await service.get(owner.id, saved.id)).toMatchObject({ rating: 5, feedbackComment: null })
+  await service.feedback(owner.id, saved.id, null)
+  expect(await service.get(owner.id, saved.id)).toMatchObject({
+    rating: null,
+    feedbackComment: null,
+    feedbackAt: null,
+  })
   expect(saved).not.toHaveProperty('png')
   expect(saved).not.toHaveProperty('userId')
   expect(await service.image(owner.id, saved.id)).toEqual(png)
@@ -374,4 +392,13 @@ test('R2 needs explicit credentials and signs short-lived reads without network 
   expect(signed.host).toBe(config.R2_ACCOUNT_ID + '.r2.cloudflarestorage.com')
   expect(signed.pathname).toBe('/jdg-test/designs/sample.png')
   expect(signed.searchParams.get('X-Amz-Expires')).toBe('120')
+})
+
+test('feedback accepts only a rating and a bounded optional comment', () => {
+  for (const rating of [0, 6, 1.5, '3', null, undefined])
+    expect(feedbackSchema.safeParse({ rating }).success).toBe(false)
+  for (const comment of ['x'.repeat(501), 'a\0b', 42])
+    expect(feedbackSchema.safeParse({ rating: 1, comment }).success).toBe(false)
+  expect(feedbackSchema.safeParse({ rating: 1, userId: 'other' }).success).toBe(false)
+  expect(feedbackSchema.safeParse({ rating: 1, comment: 'x'.repeat(500) }).success).toBe(true)
 })

@@ -85,6 +85,9 @@ model Design {
   mode              String
   adapter           String
   generationSeconds Float
+  rating            Int?
+  feedbackComment   String? @db.VarChar(500)
+  feedbackAt        DateTime? @db.Timestamptz(3)
   favorite          Boolean  @default(false)
   createdAt         DateTime @default(now())
   png               Bytes?

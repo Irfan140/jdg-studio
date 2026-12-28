@@ -52,6 +52,16 @@ POST /api/designs generates and saves one image. Optional settings include negat
 
 GET /api/designs supports favorite=true. GET /api/designs/:id returns metadata. Append /image for the PNG or /image?download=1 to download. PATCH /api/designs/:id with `{"favorite":true}` updates a favourite. DELETE /api/designs/:id removes the record and PNG.
 
+### Design feedback
+
+Run `bun run db:migrate` before deploying the updated API. Each saved design
+has one optional rating. Its owner can replace it with
+`PUT /api/designs/:id/feedback` and JSON `{"rating":4,"comment":"Good symmetry"}`.
+The rating is an integer from 1 to 5. Omitting the comment clears it.
+`DELETE /api/designs/:id/feedback` clears the feedback without removing the design.
+Both return the current rating, feedbackComment and feedbackAt. Use `mode = live`
+when analysing model quality because mock images ignore the prompt.
+
 ## Development
 
 Routes invoke controllers that parse Zod schemas and call services. Repositories isolate Prisma queries. Models define response shapes. Middleware handles origins, sessions and errors. Pino logs request metadata. Run `bun run lint:fix` and `bun run format` before `bun run check`. Tests apply the migration to embedded PostgreSQL using PGlite and simulate inference without GPU calls.

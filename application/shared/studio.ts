@@ -31,7 +31,17 @@ export type Settings = {
   steps: number
   seed?: number
 }
-export type Design = Settings & {
+export type Feedback = { rating: number; comment: string }
+export type SavedFeedback = {
+  rating: number | null
+  feedbackComment: string | null
+  feedbackAt: string | null
+}
+
+export const ratingLabels = ['Poor', 'Fair', 'Good', 'Very good', 'Excellent'] as const
+export const feedbackLimit = 500
+
+export type Design = Settings & SavedFeedback & {
   id: string
   favorite: boolean
   createdAt: string

@@ -1,5 +1,5 @@
 import type { PrismaClient } from '../generated/prisma/client'
-import type { DesignQuery, NewDesign } from '../models/design.model'
+import type { DesignQuery, FeedbackFields, NewDesign } from '../models/design.model'
 
 const omit = { png: true, thumbnail: true, objectKey: true, userId: true } as const
 
@@ -82,6 +82,8 @@ export function designRepository(db: PrismaClient) {
         take: 50,
       }),
     cleaned: (objectKey: string) => db.imageCleanup.deleteMany({ where: { objectKey } }),
+    feedback: (userId: string, id: string, data: FeedbackFields) =>
+      db.design.updateMany({ where: { userId, id }, data }),
     favorite: (userId: string, id: string, favorite: boolean) =>
       db.design.updateMany({ where: { userId, id }, data: { favorite } }),
     remove: (userId: string, id: string) => db.design.deleteMany({ where: { userId, id } }),

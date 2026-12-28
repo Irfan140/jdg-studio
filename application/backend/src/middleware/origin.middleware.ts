@@ -14,7 +14,7 @@ export function allowFrontend(env: Env): RequestHandler {
         'Access-Control-Allow-Origin': allowed,
         'Access-Control-Allow-Credentials': 'true',
         'Access-Control-Allow-Headers': 'Content-Type',
-        'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
+        'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
       })
     }
     if (req.method === 'OPTIONS') {

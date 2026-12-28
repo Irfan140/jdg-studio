@@ -1244,3 +1244,34 @@ footer .row {
   padding-block: 2px;
   font-variant-numeric: tabular-nums;
 }
+
+.feedback {
+  min-width: 0;
+  width: 100%;
+  color: var(--ink);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.feedback legend {
+  font-weight: 600;
+}
+.feedback-stars {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  color: var(--accent);
+}
+.feedback-stars button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.feedback .row {
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.feedback textarea {
+  min-height: 80px;
+  width: 100%;
+}

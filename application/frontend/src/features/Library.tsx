@@ -6,6 +6,7 @@ import { ArrowRight, Download, Heart, Expand, Trash2, RotateCcw, Plus } from 'lu
 import { toast } from 'sonner'
 import { useStudio } from '../lib/studio'
 import { auth, base, failure, request, useDesigns, type Design } from '../lib/api'
+import { FeedbackPanel } from './FeedbackPanel'
 import { Button, Modal } from '../components/ui'
 export function DesignView({ id, close }: { id: string; close?: () => void }) {
   const cache = useQueryClient()
@@ -72,6 +73,7 @@ export function DesignView({ id, close }: { id: string; close?: () => void }) {
           </button>
         )}
       </div>
+      <FeedbackPanel key={d.id} design={d} />
       {deleting && (
         <div className="row">
           <p>Delete permanently?</p>
