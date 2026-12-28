@@ -1,0 +1,9 @@
+phash_distance: 6
+clusters: 16
+seed: 42
+batch_size: 8
+vlm_samples: 12
+clip: openai/clip-vit-base-patch32
+clip_revision: 3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268
+vlm: HuggingFaceTB/SmolVLM-256M-Instruct
+vlm_revision: d039ab0d4b9311b617e8ffec1d06c8464364aeb3

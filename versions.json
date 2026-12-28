@@ -16,6 +16,10 @@
   },
   "dataset": {
     "name": "RingFIR",
+    "repository": "Irfan140/RingFIR-Captioned",
+    "tag": "v1.0.0",
+    "revision": "7ca0831cd78a80e7d8b1a81177c92a29908da166",
+    "dataset_sha256": "d20a4acee69ec9f9c42275d414da36c750db845dbc26359bd552a1965a7b2c05",
     "metadata_file": "data/ringfir_captioned/metadata.jsonl",
     "metadata_sha256": "6f708023142d3363503efdea7c67901343fc791aaa79a020bb286b9e9d7a9178",
     "training_pairs": 2450,

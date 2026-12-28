@@ -1,0 +1,7 @@
+keep,other,decision,reason
+images/044_029.png,images/044_030.png,exclude_other,Same composition and details. Retain the caption describing stacked circles.
+images/028_056.png,images/020_015.png,exclude_other,Same leaf design and caption. Retain the sharper image.
+images/014_028.png,images/014_029.png,group,Thin hoops differ in framing and thickness.
+images/024_064.png,images/024_065.png,group,Triangular frames have different side accents.
+images/025_014.png,images/025_016.png,group,Similar branches with different orientations.
+images/039_040.png,images/039_042.png,group,Similar white drops with different hooks and caps.
