@@ -8,7 +8,7 @@ from unittest.mock import patch
 import torch
 from PIL import Image
 
-from src.data.dataset import split
+from src.data.dataset import load_rows, split, split_rows
 from src.training import trainer
 from src.utils.config import load
 
@@ -54,6 +54,14 @@ class PipelineTest(unittest.TestCase):
             rows.append(json.dumps(dict(file_name=name, text="earrings")))
         self.metadata = self.root / "metadata.jsonl"
         self.metadata.write_text("\n".join(rows))
+
+    def test_source_order_and_v1_split(self):
+        rows = load_rows(self.root)
+        train, val = split_rows(rows, 42, .2)
+        self.assertEqual([r["file_name"] for r in rows], [f"{i}.png" for i in range(8)])
+        self.assertEqual([r["file_name"] for r in val + train],
+                         [f"{i}.png" for i in (3, 4, 6, 7, 2, 5, 0, 1)])
+        self.assertEqual((train, val), split(self.cfg))
 
     def test_split(self):
         train, val = split(self.cfg, verify=True)

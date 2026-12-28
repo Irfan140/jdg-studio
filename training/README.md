@@ -73,6 +73,13 @@ For each image, subtract the highest cosine similarity to another tuning prompt 
 - **best_params.json** transfers learning rate, rank, alpha and gradient accumulation. The screening step is recorded for reference. Full training chooses its own duration.
 - **study.db** preserves the search. Keep the full tuning directory when moving a study between sessions. An incompatible data split or configuration requires a new directory.
 
+## Reading the dataset
+
+Use `src.data.dataset.load_rows(root, verify=True)` to check the files and read
+pairs in metadata order. Pass these rows to `split_rows(rows, 42, 0.05)` to
+reproduce the V1 train and validation lists without reordering the source rows.
+Kaggle packaging with `--data` requires Pillow and verifies images before opening the ZIP for writing.
+
 ## Development
 
 Run from `training/`. Rebuild the notebook after changing code or configurations. Add --data when the cleaned dataset changes. The ZIP is ignored by Git.
