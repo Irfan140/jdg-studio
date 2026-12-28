@@ -45,7 +45,7 @@ def add(source, kind="code"):
 
 
 add("""# RingFIR · SD 1.5 LoRA
-Import this notebook, attach the extracted ringfir_training dataset, enable Internet and select one GPU.
+Import this notebook, choose Hugging Face or attach the local dataset, enable Internet and select one GPU.
 The first run tests two optimizer updates, saves an adapter and compares it with the base model.
 Use MODE="smoke" with TUNE=True to test CLIP selection. MODE="tune" runs only the search.
 To train with a saved winner, set MODE="train", TUNE=False and PARAMS to best_params.json.
@@ -58,7 +58,9 @@ TRIALS = 4
 TRIAL_STEPS = 200
 PARAMS = ""  # saved best_params.json for tuned training or resume
 RESUME = ""  # /kaggle/input/.../outputs/latest.pt
-DATA = ""  # leave empty to discover the dataset
+SOURCE = "local"  # "huggingface" downloads the published dataset
+REVISION = "v1.0.0"
+DATA = ""  # local only, leave empty to discover the dataset
 TOTAL_STEPS = 1200
 LR = None  # use the original learning rate for resume if a tuned run was used''')
 add('''import os, sys, subprocess, io, base64, zipfile, json
@@ -95,17 +97,25 @@ except Exception:
 if token:
     os.environ["HF_TOKEN"] = token
 
-if DATA:
-    root = Path(DATA)
+if SOURCE == "huggingface":
+    data_args = ["--source", SOURCE, "--revision", REVISION]
+elif SOURCE == "local":
+    if DATA:
+        root = Path(DATA)
+    else:
+        roots = [p.parent for p in Path("/kaggle/input").rglob("metadata.jsonl")
+                 if (p.parent / "images" / "001_001.png").exists()]
+        if len(roots) != 1:
+            raise ValueError(f"Set DATA to the folder containing metadata.jsonl and images. Found {roots}")
+        root = roots[0]
+    os.environ["RINGFIR_ROOT"] = str(root)
+    data_args = ["--source", SOURCE]
 else:
-    roots = [p.parent for p in Path("/kaggle/input").rglob("metadata.jsonl")
-             if (p.parent / "images" / "001_001.png").exists()]
-    if len(roots) != 1:
-        raise ValueError(f"Set DATA to the folder containing metadata.jsonl and images. Found {roots}")
-    root = roots[0]
-os.environ["RINGFIR_ROOT"] = str(root)
+    raise ValueError("Choose local or huggingface")
 
 def run(script, *args):
+    if script in ("train.py", "tune.py"):
+        args = (*data_args, *args)
     subprocess.run([sys.executable, "-u", str(project / script), *map(str, args)],
                    cwd=project, check=True)
 

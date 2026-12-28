@@ -32,6 +32,10 @@ def study_signature(cfg, train, val):
     for key in ("output_dir", "mlflow"):
         settings.pop(key, None)
     settings["data"].pop("root")
+    # Preserve existing local study signatures when adding optional Hub settings.
+    if settings["data"].get("source", "local") == "local":
+        for key in ("source", "repository", "revision"):
+            settings["data"].pop(key, None)
     settings["tuning"].pop("trials")
     return hashlib.sha256(json.dumps([settings, train, val], sort_keys=True).encode()).hexdigest()
 
