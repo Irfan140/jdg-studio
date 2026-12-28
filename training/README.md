@@ -6,7 +6,37 @@ Run local commands from `training/` after running `cd training` at the repositor
 
 Active training and evaluation require Python 3.11 or newer. Use a fresh environment when upgrading from Transformers 4.
 
+## Choose the dataset
+
+Install the dependencies in `requirements.txt` first. Local PNGs and metadata
+remain the default. To use [RingFIR Captioned](https://huggingface.co/datasets/Irfan140/RingFIR-Captioned)
+without preparing a ZIP, run the CPU check from `training/`.
+
+```bash
+python train.py --source huggingface --revision v1.0.0 --check
+```
+
+Both `train.py` and `tune.py` accept these source and revision flags.
+To persist the choice, set `source: huggingface`, `repository` and `revision`
+in `configs/data.yaml`. Use a tag or full commit ID. An explicit `--data PATH`
+selects local loading. RINGFIR_ROOT only applies in local mode.
+
+The Hub loader follows the published train and validation order, independent of
+the local split seed and fraction. It expects RingFIR-format Parquet shards under
+`data/` listed in `SHA256SUMS`, with embedded PNG bytes, file_name, text and
+sha256 columns. It checks shard and image hashes, then caches the PNGs under
+`$HF_HOME/jdg/<commit>/images`. Allow space for both the Parquet files and PNGs.
+After a successful download, set `HF_HUB_OFFLINE=1` to reuse a cached revision.
+The check also decodes each image. The public V1 dataset needs no access token.
+
 ## Kaggle quick start
+
+For Hub data, import `kaggle/kaggle_train.ipynb`, enable Internet, select a GPU,
+set `SOURCE = "huggingface"` and `REVISION = "v1.0.0"` in the first code cell,
+then go to step 3. The notebook forwards the same source to checking, tuning,
+training and resume. Keep the same revision when resuming.
+
+For local data, keep `SOURCE = "local"` and follow these steps.
 
 Run `python kaggle/build.py --data` to generate the upload ZIP from `../data/ringfir_captioned/`.
 

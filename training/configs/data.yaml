@@ -1,3 +1,6 @@
+source: local
+repository: Irfan140/RingFIR-Captioned
+revision: v1.0.0
 root: ../data/ringfir_captioned
 resolution: 512
 validation_fraction: 0.05

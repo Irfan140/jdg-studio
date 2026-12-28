@@ -37,6 +37,12 @@ def split_rows(rows, seed, validation_fraction):
 
 
 def split(cfg, verify=False):
+    source = cfg["data"].get("source", "local")
+    if source == "huggingface":
+        from src.data.huggingface import load_hub
+        return load_hub(cfg["data"], verify)
+    if source != "local":
+        raise ValueError(f"Unknown data source: {source}")
     data = cfg["data"]
     rows = load_rows(data["root"], verify=verify)
     return split_rows(rows, cfg["seed"], data["validation_fraction"])
