@@ -42,3 +42,12 @@ Run commands from the directory in the first column.
 
 For visible changes, exercise the affected flow on desktop and mobile. Report
 which checks ran and flag any missing dependencies, data or live verification.
+
+## Commit messages
+
+Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
+for commits, PR titles and squash merges. Inspect the diff and choose the type
+and scope automatically. Use `type(scope): short imperative summary` with a
+specific outcome, such as `fix(training): reject overlapping dataset splits`.
+Use a body for important rationale or migration steps and flag breaking changes
+with `!` or a `BREAKING CHANGE:` footer. Keep unrelated changes separate.

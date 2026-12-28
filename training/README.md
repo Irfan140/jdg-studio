@@ -6,6 +6,23 @@ Run local commands from `training/` after running `cd training` at the repositor
 
 Active training and evaluation require Python 3.11 or newer. Use a fresh environment when upgrading from Transformers 4.
 
+## Validate settings before a run
+
+Pydantic checks settings before loading data or a model. Use these CPU-only
+commands to validate YAML and overrides without downloading files or using CUDA.
+
+```bash
+python train.py --check-config --source huggingface --revision v1.0.0
+python tune.py --check-config --trials 4
+python evaluate.py --check-config --strength 0.8
+```
+
+Unknown settings, non-finite values, invalid LoRA parameters, incompatible
+tuning ranges and missing source settings produce a command-line error.
+Use full 40-character commit IDs for the base and CLIP models. Dataset
+revisions can be tags or commits. Use `python train.py --check` to also check
+the actual dataset. Configuration-only checks do not verify remote availability.
+
 ## Choose the dataset
 
 Install the dependencies in `requirements.txt` first. Local PNGs and metadata
