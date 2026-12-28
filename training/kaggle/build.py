@@ -11,7 +11,10 @@ TRAINING = Path(__file__).resolve().parents[1]
 
 
 def dataset(root):
-    rows = [json.loads(s) for s in (root / "metadata.jsonl").read_text().splitlines()]
+    sys.path.insert(0, str(TRAINING))
+    from src.data.dataset import load_rows
+
+    rows = load_rows(root, verify=True)
     with ZipFile(TRAINING / "kaggle/ringfir_training.zip", "w", ZIP_STORED) as archive:
         archive.write(root / "metadata.jsonl", "metadata.jsonl")
         for row in rows:
