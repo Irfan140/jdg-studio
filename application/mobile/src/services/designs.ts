@@ -2,7 +2,7 @@ import type { DesignPage } from '@/lib/library'
 import { Platform } from 'react-native'
 import { z } from 'zod'
 import { auth, base } from '@/lib/auth'
-import type { Design, Settings } from '@shared/studio'
+import type { Design, GenerationLimits, Settings } from '@shared/studio'
 
 const messages: Record<number, string> = {
   400: 'Check your prompt and generation settings.',
@@ -64,6 +64,7 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
 }
 
 export const designs = {
+  limits: () => request<GenerationLimits>('/limits'),
   list: (page: number, favorites: boolean) =>
     request<DesignPage>('?limit=12&page=' + page + (favorites ? '&favorite=true' : '')),
   remove: (id: string) => request<void>(designPath(id), 'DELETE'),

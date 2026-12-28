@@ -1219,3 +1219,28 @@ footer .row {
   text-align: center;
   margin: 22px 0 14px;
 }
+
+.generation-limits {
+  width: min(100%, 32rem);
+  background: var(--soft);
+  color: var(--muted);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 0.9rem;
+}
+.generation-limits strong,
+.generation-limits dd {
+  color: var(--accent);
+  font-weight: 600;
+}
+.generation-limits dl {
+  margin: 6px 0;
+  color: var(--ink);
+}
+.generation-limits dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 2px;
+  font-variant-numeric: tabular-nums;
+}

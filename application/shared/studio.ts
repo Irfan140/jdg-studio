@@ -1,3 +1,28 @@
+export type GenerationLimits = {
+  perMinute: number
+  userDaily: number
+  studioDaily: number
+  mode: 'mock' | 'live'
+  remaining: { perMinute: number; userDaily: number; studioDaily: number }
+}
+
+export function describeLimits({ perMinute, userDaily, studioDaily, mode, remaining }: GenerationLimits) {
+  return {
+    rows: [
+      { label: 'You · this minute', value: `${remaining.perMinute} / ${perMinute}` },
+      { label: 'You · live today', value: `${remaining.userDaily} / ${userDaily}` },
+      { label: 'All users · live today', value: `${remaining.studioDaily} / ${studioDaily}` },
+    ],
+    note: mode === 'mock'
+      ? 'Mock designs don’t count toward daily limits.'
+      : userDaily === 0 || studioDaily === 0
+        ? 'Live generation is paused.'
+        : remaining.studioDaily === 0
+          ? 'The studio’s daily limit is reached. Resets at midnight UTC.'
+          : 'Daily limits reset at midnight UTC.',
+  }
+}
+
 export type Settings = {
   prompt: string
   negativePrompt: string

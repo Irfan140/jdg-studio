@@ -55,7 +55,15 @@ export function createApp(
     toNodeHandler(auth),
   )
   app.use(express.json({ limit: '16kb' }))
-  app.use('/api/designs', designRoutes(auth, designs))
+  app.use(
+    '/api/designs',
+    designRoutes(auth, designs, {
+      perMinute: 5,
+      userDaily: env.LIVE_USER_DAILY_LIMIT,
+      studioDaily: env.LIVE_DAILY_LIMIT,
+      mode: env.INFERENCE_MODE,
+    }),
+  )
   app.use((_req, res) => {
     res.status(404).json({ error: 'NOT_FOUND' })
   })
