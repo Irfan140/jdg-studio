@@ -63,7 +63,7 @@ def main():
     parser.add_argument("--gpus", type=int)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--output", type=Path, default=BASE / "outputs/captioning-v3")
+    parser.add_argument("--output", type=Path, default=BASE / "outputs/captioning-v4")
     args = parser.parse_args()
     settings = yaml.safe_load(args.config.read_text())
     if args.gpus is not None:

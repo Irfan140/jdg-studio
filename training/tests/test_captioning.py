@@ -102,7 +102,7 @@ class CaptionTests(unittest.TestCase):
         def reply(text):
             return json.dumps(dict(tone="gold-tone", style="drop", top="round discs",
                                    middle="long chains", bottom="green beads", caption=text))
-        short = reply("A pair of gold-tone drop earrings.")
+        short = reply("A pair of gold-tone drop earrings with pearls.")
         attempts = iter([short, reply(good), short, "bad", reply(good)])
         def generate(paths, prompt=None):
             return [next(attempts)]
@@ -112,7 +112,25 @@ class CaptionTests(unittest.TestCase):
         self.assertEqual([r["selected_attempt"] for r in result], ["2", "1", "1"])
         self.assertEqual([r["attempt_count"] for r in result], ["2", "2", "1"])
         self.assertEqual(restore(self.out, self.rows[0])["attempts"][0]["raw"], short)
-        self.assertEqual(result[0]["first_flags"], "length")
+        self.assertEqual(result[0]["first_flags"].split("|")[:3], ["check_omitted_colour", "length", "material_claim"])
+
+    def test_review_hints_do_not_trigger_rewrites(self):
+        initialise(self.out, {}, False)
+        raw = json.dumps(dict(tone="gold-tone", style="drop", top="pink discs",
+                              middle="", bottom="two green beads",
+                              caption="A pair of gold-tone earrings with two green beads."))
+        answers = iter([raw])
+        batches(self.rows[:1], self.out, self.out, 1, lambda paths: [next(answers)],
+                lambda text: {"input_ids": [1]})
+        record = restore(self.out, self.rows[0])
+        self.assertCountEqual(record["flags"], ["length", "check_count", "check_omitted_colour"])
+
+    def test_material_and_selection(self):
+        from src.captioning.generator import rank
+        self.assertIn("material_claim", flags("A pair of gold earrings.", 8))
+        self.assertNotIn("material_claim", flags("A pair of silver-tone earrings.", 8))
+        self.assertLess(rank(dict(flags=["missing_parts", "check_count"])), rank(dict(flags=["length"])))
+        self.assertLess(rank(dict(flags=["length"])), rank(dict(flags=["material_claim"])))
 
     def test_placement(self):
         record = dict(tone="gold-tone", style="drop", top="red bead", middle="chain",
@@ -121,10 +139,55 @@ class CaptionTests(unittest.TestCase):
         record["caption"] = record["caption"].replace("bottom", "top")
         self.assertNotIn("check_placement", parse_answer(json.dumps(record))[2])
 
+    def test_nf4_skips_nested_vision_projections(self):
+        from src.captioning.model import configure_t4_nf4
+
+        quant = dict(load_in_4bit=True, bnb_4bit_quant_type="nf4",
+                     llm_int8_skip_modules=["visual", "lm_head"])
+        configure_t4_nf4(quant)
+        self.assertEqual(quant["bnb_4bit_compute_dtype"], "float16")
+        self.assertEqual(quant["llm_int8_skip_modules"], ["visual", "lm_head", "model.visual"])
+
+    def test_mixed_patch_weights_on_t4(self):
+        import torch
+        from src.captioning.model import align_t4_weights, verify_patch_precision
+
+        proj = torch.nn.Conv3d(3, 4, 1).half()
+        proj.weight.data = proj.weight.data.bfloat16()
+        packed = torch.nn.Parameter(torch.tensor([42], dtype=torch.uint8), requires_grad=False)
+        proj.register_parameter("packed", packed)
+        proj.register_buffer("scale", torch.ones(1))
+        with self.assertRaisesRegex(RuntimeError, "FP16 patch projection"):
+            verify_patch_precision(proj)
+        align_t4_weights(proj)
+        verify_patch_precision(proj)
+        pixels = torch.ones(1, 3, 2, 2, 2, dtype=proj.weight.dtype)
+        self.assertEqual(proj(pixels).dtype, torch.float16)
+        self.assertEqual(proj.packed.dtype, torch.uint8)
+        self.assertEqual(proj.scale.dtype, torch.float32)
+
+    def test_dual_t4(self):
+        import yaml
+        from src.captioning.model import dual_t4_map
+
+        settings = yaml.safe_load(Path("configs/captioning-32b.yaml").read_text())
+        cfg = Settings(**settings)
+        with self.assertRaises(ValueError):
+            Settings(**dict(settings, gpus=1))
+        mapping = dual_t4_map(64)
+        self.assertEqual([mapping[f"model.language_model.layers.{i}"] for i in range(64)],
+                         [0]*30 + [1]*34)
+        with patch("torch.cuda.device_count", return_value=1), self.assertRaises(RuntimeError):
+            run(self.rows[:1], self.out, self.out, cfg, None)
+        with patch("torch.cuda.device_count", return_value=2), patch("torch.cuda.max_memory_allocated", return_value=0), patch("src.captioning.model.Captioner") as model, patch("src.captioning.generator.batches") as batch:
+            run(self.rows[:1], self.out, self.out, cfg, None)
+            model.assert_called_once_with(cfg, "cuda:0")
+            batch.assert_called_once()
+
     def test_notebook(self):
         notebook = json.loads(TARGET.read_text())
         self.assertEqual(notebook, build())
-        self.assertIn("captions-v3-{LIMIT}", "".join(notebook["cells"][2]["source"]))
+        self.assertIn("captions-32b-v4-{LIMIT}", "".join(notebook["cells"][2]["source"]))
         for cell in notebook["cells"]:
             if cell["cell_type"] == "code":
                 compile("".join(cell["source"]), "kaggle", "exec")

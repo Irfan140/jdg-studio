@@ -1,6 +1,6 @@
 import re
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class Settings(BaseModel):
@@ -11,6 +11,13 @@ class Settings(BaseModel):
     batch_size: int = Field(ge=1, le=8)
     max_new_tokens: int = Field(ge=16, le=256)
     seed: int = Field(ge=0)
+    sharded_nf4: bool = False
+
+    @model_validator(mode="after")
+    def check_sharding(self):
+        if self.sharded_nf4 and (self.gpus != 2 or self.batch_size != 1):
+            raise ValueError("The 32B pilot requires two GPUs and batch size one")
+        return self
 
 
 def flags(text, tokens):
@@ -21,7 +28,7 @@ def flags(text, tokens):
         issues.append("length")
     if not text.endswith(".") or text.count(".") != 1 or "\n" in text:
         issues.append("sentence")
-    if re.search(r"\b(diamonds?(?!-shaped)|rubies|ruby|sapphires?|emeralds?|pearls?|enamel|gemstones?|solid gold|sterling silver|karat|platinum|zirconia|[0-9]+k)\b", text, re.I):
+    if re.search(r"\b(diamonds?(?!-shaped)|rubies|ruby|sapphires?|emeralds?|pearls?|enamel|gemstones?|(?<!-)\b(?:gold|silver)(?![- ]toned?\b)|sterling silver|karat|platinum|zirconia|[0-9]+k)\b", text, re.I):
         issues.append("material_claim")
     if re.search(r"\b(?:dolphin|balloon|tooth|cowboy|ganesha|celtic|peacock|inspired|resembles?)\b", text, re.I):
         issues.append("check_motif")
@@ -57,7 +64,7 @@ def parse_answer(raw):
     if not any(parts[k] for k in ("top", "middle", "bottom")):
         issues.append("missing_parts")
     evidence = " ".join(parts.values()).lower()
-    words = r"\b(?:red|green|blue|pink|black|white|purple|clear|gold|silver|hoops?|hearts?|flowers?|stars?)\b"
+    words = r"\b(?:red|green|blue|pink|black|white|purple|orange|yellow|brown|clear|gold|silver|hoops?|hearts?|flowers?|stars?)\b"
     def terms(value):
         return {w.rstrip("s") for w in re.findall(words, value.lower())}
 
@@ -65,7 +72,10 @@ def parse_answer(raw):
         issues.append("unsupported_detail")
     if re.search(r"\bhoops?\b", text, re.I) and "hoop" not in parts["style"].lower():
         issues.append("check_hoop")
-    colours = r"\b(?:red|green|blue|pink|black|white|purple|clear)\b"
+    colours = r"\b(?:red|green|blue|pink|black|white|purple|orange|yellow|brown|clear)\b"
+    observed = set(re.findall(colours, evidence))
+    if observed - set(re.findall(colours, text.lower())):
+        issues.append("check_omitted_colour")
     for position, synonyms in (("top", "top|upper"), ("bottom", "bottom|lower"),
                                 ("middle", "middle|centre|center")):
         pattern = rf"({colours})(?:\s+\w+){{0,2}}?\s+(?:at|near|along|in) the (?:{synonyms})\b"

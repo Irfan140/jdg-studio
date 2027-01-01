@@ -6,22 +6,20 @@ main body forms a hoop. A small connecting ring or wire hook is not a hoop.
 For each visible region record the part, outline, surface pattern and colour
 where clear. Leave absent or uncertain regions empty. For a compact design
 describe the centre and surrounding shapes in middle.
-Before writing, check the silhouette and each decoration against the photo.
-Is it inset, attached along a rim or hanging below? Distinguish the top,
-centre and lower edge. Count only clearly separate matching parts per earring.
-Describe visible geometry without guessing objects, animals or cultural symbols.
-Use gold-tone, silver-tone, clear stones or white beads. Never infer gemstone
-identity, pearls, enamel, purity, fastening or setting methods.
-Write one natural 18–30 word caption beginning "A pair of" and ending with
-a period. Include earrings, the overall shape and two distinguishing details
-when visible. Link each detail to its position using language such as
-"above", "inside", "along the lower edge" or "surrounding". Use only recorded
-details. Prefer a shorter accurate answer over invented details or padding."""
+Trace each earring from its highest point to its lowest point. Verify which
+parts hang freely and which form the main outline. Record distinctive colours
+with their actual parts. Count only clearly separated elements per earring.
+Describe appearance only. Use gold-tone or silver-tone for metallic colours.
+Describe accents by colour, shape and sheen. Never claim a metal, purity,
+gemstone identity, pearl, enamel, fastening method or symbolic meaning.
+Write one natural English sentence beginning "A pair of" and ending with a
+period. Include earrings and describe the silhouette and the most distinctive
+visible features in your own words. Preserve the colours and positions of
+those features. Use only details supported by the photo and your observations.
+Aim for 18–30 words. Omit uncertain details and avoid padding."""
 
-RETRY = """Inspect the photo again and return the entire JSON object afresh.
-Review these issues in the first attempt: {issues}.
-The first caption contained {words} words. Aim for 22 words. If too short,
-look for visible contours, surface patterns and positions. If too long,
-keep the most distinctive details. Check each colour and shape against the
-image. Replace guessed materials or objects with plain visual descriptions.
-Verify counts per earring and omit uncertain numbers. Never invent detail."""
+RETRY = """Inspect the same photo again. Return the complete JSON object.
+Correct these issues: {issues}.
+Recheck each feature against the photo. Keep verified colours, positions
+and counts. Describe unknown materials by appearance. Keep the caption
+concise and include only details you can verify."""
