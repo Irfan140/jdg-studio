@@ -54,6 +54,78 @@ for differences before returning. The original photos and captions stay
 unchanged. Use the [caption guide](review/CAPTIONS.md) when generating
 training captions in Kaggle.
 
+## Caption the training images on Kaggle
+
+Import [kaggle_captioning.ipynb](kaggle/kaggle_captioning.ipynb) into Kaggle,
+enable Internet and select two T4 GPUs. Run the cells in order. The notebook
+includes a code snapshot and retrieves the pinned V1 dataset from Hugging
+Face. It verifies the fingerprint and applies the recorded review decisions.
+No image upload, Git checkout or prior audit outputs are needed.
+
+The pilot uses 100 fixed training filenames in [the pilot list](review/caption-pilot-ids.csv).
+Each of the 16 V1 visual clusters contributes six or seven examples, drawn
+round-robin after shuffling each cluster in audit row order with seed 42.
+The full run includes all 2,433 provisional training images, including the pilot.
+The 144 validation rows stay excluded. No original captions are sent to the VLM.
+
+The Kaggle notebook defaults to [Qwen3-VL-32B NF4](https://huggingface.co/unsloth/Qwen3-VL-32B-Instruct-bnb-4bit).
+Select two T4s. One process splits the model across both cards, using FP16
+compute and batch size one. Allow space for about 20.4 GB of model files
+plus the dataset and download cache. The pilot keeps the V4 prompt and
+sample fixed. Check elapsed time and peak allocation before scaling up.
+Use only matching 32B outputs for resume. For the CLI, add
+`--config configs/captioning-32b.yaml` and use a separate output directory.
+
+The CLI defaults to the original 4B baseline.
+[Qwen3-VL-4B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct)
+runs in FP16 with one independent replica per GPU, one image per batch by
+default. The weights alone take about 8.3 GiB per device. Check the printed
+peak allocation during the pilot. Adjust batch size in configs/captioning.yaml
+and rebuild the notebook if needed. Use --gpus 1 for a single GPU with the 4B CLI.
+
+The equivalent commands from training/ in a GPU environment with CUDA
+PyTorch, torchvision and requirements-captioning.txt installed are
+
+```bash
+python caption.py --check --limit 100
+python caption.py --limit 100 --output outputs/pilot-v4
+python caption.py --limit 100 --output outputs/pilot-v4 --resume
+```
+
+The fourth pilot keeps the same image order, Qwen revision and GPU settings.
+The generation budget is 192 tokens for the JSON response. Only the caption
+is measured against the 77-token CLIP limit. The model describes tone, style
+and the top, middle and bottom before writing the caption. Compare these
+fields against the image. Flags such as check_count and check_motif request
+inspection and do not prove an error. Invalid JSON or missing fields leave
+the proposal blank with invalid_structure. The raw response stays in records/.
+The final cell creates captions-32b-v4-100.zip. Keep all earlier ZIPs separately.
+Use RESTORE_FROM only for a matching structured run.
+
+Pilot 4 targets 18–30 words. Length, counts, motifs, construction and
+omitted colours are review hints and alone do not trigger regeneration.
+JSON, format, missing observations, CLIP overflow, material claims and
+conflicting details trigger one targeted retry. Selection prefers valid JSON,
+then CLIP fit, fewer factual conflicts, target length and fewer remaining
+correctable issues. Ties retain the first answer. Repeated
+captions are flagged after merging and do not trigger another GPU pass.
+The records folder retains all attempts. Review the selected caption against
+the photo, especially counts and placement. A missing warning does not
+guarantee accuracy. The notebook displays retry counts and length coverage.
+
+Keep the entire captions-32b-v4-100 output directory, including run.json and records/.
+Rerun the generation cell to resume. Across sessions, attach saved output as
+input and point RESTORE_FROM to that directory. Settings must match. Keep
+review edits in a separate copy because review.csv is regenerated on resume.
+Review the images using the [caption guide](review/CAPTIONS.md). Flags cover
+format, length, repeated captions, potential material claims and the SD text
+token limit. They cannot establish visual correctness.
+
+After review, set LIMIT and RESTORE_FROM to None to generate a fresh full run
+in captions-32b-v4-full. No automatic publication or LoRA training occurs.
+After editing bundled code, configuration or review inputs, regenerate the
+snapshot with `python kaggle/build_captioning.py`.
+
 ## Validate settings before a run
 
 Pydantic checks settings before loading data or a model. Use these CPU-only

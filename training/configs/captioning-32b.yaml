@@ -1,0 +1,7 @@
+model: unsloth/Qwen3-VL-32B-Instruct-bnb-4bit
+revision: 48cfc6496841742a77892646c15a7f3e8da44348
+sharded_nf4: true
+gpus: 2
+batch_size: 1
+max_new_tokens: 192
+seed: 42
